@@ -1,0 +1,32 @@
+{
+  "captured_at": "2026-12-07",
+  "platform": "Native Windows",
+  "tools": [
+    { "name": "PowerShell 7", "version": "7.7.0", "install_type": "winget", "command": "pwsh", "winget_id": "Microsoft.PowerShell", "required_by": "PowerShell profile" },
+    { "name": "Windows Terminal", "version": "1.25.3131.0", "installed": true, "install_type": "winget", "command": "wt", "winget_id": "Microsoft.WindowsTerminal", "required_by": "Terminal settings", "note": "Version verified with Winget; Appx module lookup was unavailable." },
+    { "name": "Starship", "version": "1.28.0", "install_type": "winget", "command": "starship", "winget_id": "Starship.Starship", "required_by": "PowerShell profile" },
+    { "name": "Neovim", "version": "0.12.7", "install_type": "winget", "command": "nvim", "winget_id": "Neovim.Neovim", "required_by": "PowerShell editor variables; Neovim configuration" },
+    { "name": "Git for Windows", "version": "2.56.1.windows.1", "install_type": "winget", "command": "git", "winget_id": "Git.Git", "required_by": "Lazy.nvim bootstrap and profile YAZI_FILE_ONE path" },
+    { "name": "zoxide", "version": "0.10.0", "install_type": "winget", "command": "zoxide", "winget_id": "ajeetdsouza.zoxide", "required_by": "PowerShell profile" },
+    { "name": "eza", "version": "0.23.5", "install_type": "winget", "command": "eza", "winget_id": "eza-community.eza", "required_by": "PowerShell profile aliases" },
+    { "name": "PSFzf", "version": "2.7.12", "install_type": "module", "module_name": "PSFzf", "required_by": "PowerShell profile" },
+    { "name": "fzf", "version": "0.75.0", "install_type": "winget", "command": "fzf", "winget_id": "junegunn.fzf", "required_by": "PSFzf module" },
+    { "name": "lazygit", "version": "build date 2026-12-02; commit 22173ce7dd3b29cb1c78dee762666de5b243f0e2", "install_type": "winget", "command": "lazygit", "winget_id": "JesseDuffield.lazygit", "required_by": "PowerShell profile alias" },
+    { "name": "Yazi", "version": "26.9.1", "install_type": "winget", "command": "yazi", "winget_id": "sxyazi.yazi", "required_by": "Profile environment variable; optional file manager" },
+    { "name": "Visual Studio Code", "version": "1.149.0", "install_type": "winget", "command": "code", "winget_id": "Microsoft.VisualStudioCode", "required_by": "VS Code user settings" },
+    { "name": "ripgrep", "version": "16.0.0 (Winget); 15.2.0 (Codex SDK copy on PATH)", "install_type": "winget", "command": "rg", "winget_id": "BurntSushi.ripgrep.MSVC", "required_by": "Terminal search utility", "note": "The command resolved first to the Codex SDK cache; Winget also reports a separate installed package." },
+    { "name": "fd", "version": "10.5.2", "install_type": "winget", "command": "fd", "winget_id": "sharkdp.fd", "required_by": "Terminal file search utility" },
+    { "name": "jq", "version": "1.8.2", "install_type": "winget", "command": "jq", "winget_id": "jqlang.jq", "required_by": "JSON command-line processing" },
+    { "name": "Tree-sitter CLI", "version": "0.27.2", "install_type": "winget", "command": "tree-sitter", "winget_id": "tree-sitter.tree-sitter-cli", "required_by": "Neovim parser/tooling workflow" },
+    { "name": "JetBrainsMono Nerd Font Mono", "version": "unknown (font file is present; Winget does not report this installation)", "install_type": "font", "font_file_pattern": "JetBrainsMonoNerdFontMono-*.ttf", "winget_id": "DEVCOM.JetBrainsMonoNerdFont", "required_by": "Windows Terminal and VS Code font settings", "note": "JetBrainsMonoNerdFontMono-Regular.ttf was found in the Windows Fonts directory; Winget source version 3.3.0 is not confirmed as the installed font version." },
+    { "name": "Tokyo Night for VS Code", "version": "1.1.2", "install_type": "vscode_extension", "extension_id": "enkia.tokyo-night", "required_by": "VS Code color theme setting" },
+    { "name": "PSReadLine", "version": "2.4.5 (latest discovered)", "install_type": "module", "module_name": "PSReadLine", "required_by": "PowerShell profile" },
+    { "name": "GCC (WinLibs POSIX UCRT x86_64)", "version": "16.2.0-14.0.0-r3 (GCC reports 16.2.0)", "install_type": "winget", "command": "gcc", "winget_id": "BrechtSanders.WinLibs.POSIX.UCRT", "required_by": "PowerShell profile CC setting" }
+  ],
+  "not_included": [
+    "Credentials, tokens, secrets, and personal command history",
+    "Caches, application state, and downloaded Neovim/LazyVim plugins",
+    "VS Code global/workspace storage and history",
+    "Yazi runtime state"
+  ]
+}

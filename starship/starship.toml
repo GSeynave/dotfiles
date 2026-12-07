@@ -1,0 +1,24 @@
+add_newline = true
+
+format = "$directory$git_branch$git_status$cmd_duration$line_break$character"
+
+[directory]
+style = "bold #7DCFFF"
+truncation_length = 4
+truncate_to_repo = false
+
+[git_branch]
+symbol = " "
+style = "bold #BB9AF7"
+
+[git_status]
+style = "#E0AF68"
+
+[cmd_duration]
+min_time = 2000
+format = "took [$duration]($style) "
+style = "#565F89"
+
+[character]
+success_symbol = "[❯](bold #9ECE6A)"
+error_symbol = "[❯](bold #F7768E)"
