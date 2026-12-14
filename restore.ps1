@@ -27,6 +27,7 @@ function Test-SensitiveText {
     param([string]$Path)
 
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
+    if ([IO.Path]::GetExtension($Path) -match '(?i)^\.(png|jpe?g|gif|ico|webp|woff2?|ttf|otf)$') { return $false }
     $content = Get-Content -LiteralPath $Path -Raw -ErrorAction Stop
     $hasSensitiveAssignment = $content -match '(?im)(auth(?:entication|orization)?|token|password|passwd|secret|credential|api.?key)\w*["'']?\s*[:=]'
     return $hasSensitiveAssignment -or ($content -match $script:sensitiveValuePattern)
@@ -196,6 +197,8 @@ function Write-RestoredFile {
 $profileTarget = Join-Path (Split-Path -Parent $PROFILE) 'Microsoft.PowerShell_profile.ps1'
 $starshipTarget = Join-Path $HOME '.config\starship.toml'
 $nvimTargetRoot = Join-Path $env:LOCALAPPDATA 'nvim'
+$glazeWmTargetRoot = Join-Path $HOME '.glzr\glazewm'
+$zebarTargetRoot = Join-Path $HOME '.glzr\zebar'
 $vscodeTarget = Join-Path $env:APPDATA 'Code\User\settings.json'
 $terminalPackageRoot = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'
 $terminalUnpackagedRoot = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal'
@@ -210,6 +213,23 @@ Write-RestoredFile -Source (Join-Path $repositoryRoot 'powershell\Microsoft.Powe
 Write-RestoredFile -Source (Join-Path $repositoryRoot 'starship\starship.toml') -Destination $starshipTarget -RepositoryRelativePath 'starship/starship.toml'
 Write-RestoredFile -Source (Join-Path $repositoryRoot 'windows-terminal\settings.json') -Destination $terminalTarget -RepositoryRelativePath 'windows-terminal/settings.json' -MergeJson
 Write-RestoredFile -Source (Join-Path $repositoryRoot 'vscode\settings.json') -Destination $vscodeTarget -RepositoryRelativePath 'vscode/settings.json' -MergeJson
+
+Write-RestoredFile -Source (Join-Path $repositoryRoot 'glazewm\config.yaml') -Destination (Join-Path $glazeWmTargetRoot 'config.yaml') -RepositoryRelativePath 'glazewm/config.yaml'
+Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'glazewm\scripts') -File -Recurse | ForEach-Object {
+    $relativePath = [IO.Path]::GetRelativePath((Join-Path $repositoryRoot 'glazewm\scripts'), $_.FullName)
+    $destination = Join-Path (Join-Path $glazeWmTargetRoot 'scripts') $relativePath
+    $repositoryRelativePath = "glazewm/scripts/$($relativePath.Replace('\', '/'))"
+    Write-RestoredFile -Source $_.FullName -Destination $destination -RepositoryRelativePath $repositoryRelativePath
+}
+
+Write-RestoredFile -Source (Join-Path $repositoryRoot 'zebar\settings.json') -Destination (Join-Path $zebarTargetRoot 'settings.json') -RepositoryRelativePath 'zebar/settings.json' -MergeJson
+$zebarPackSourceRoot = Join-Path $repositoryRoot 'zebar\tokyo-night'
+Get-ChildItem -LiteralPath $zebarPackSourceRoot -File -Recurse | ForEach-Object {
+    $relativePath = [IO.Path]::GetRelativePath($zebarPackSourceRoot, $_.FullName)
+    $destination = Join-Path (Join-Path $zebarTargetRoot 'tokyo-night') $relativePath
+    $repositoryRelativePath = "zebar/tokyo-night/$($relativePath.Replace('\', '/'))"
+    Write-RestoredFile -Source $_.FullName -Destination $destination -RepositoryRelativePath $repositoryRelativePath
+}
 
 $nvimSourceRoot = Join-Path $repositoryRoot 'nvim'
 Get-ChildItem -LiteralPath $nvimSourceRoot -File -Recurse | ForEach-Object {

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tokyo Night</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script
+    src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"
+    integrity="sha256-aS0B0wnsaDByLfE16h4MDCP1fQFccysd1YWOcV+gbBo="
+    crossorigin="anonymous"
+  ></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" data-type="module">
+    import React, { useState, useEffect } from 'https://esm.sh/react@18?dev';
+    import { createRoot } from 'https://esm.sh/react-dom@18/client?dev';
+    import * as zebar from 'https://esm.sh/zebar@3.0';
+
+    const providers = zebar.createProviderGroup({
+      glazewm: { type: 'glazewm' },
+      date: { type: 'date', formatting: "EEE dd MMM '·' HH:mm", refreshInterval: 1000 },
+      cpu: { type: 'cpu', refreshInterval: 5000 },
+      memory: { type: 'memory', refreshInterval: 5000 },
+      network: { type: 'network' },
+      audio: { type: 'audio' },
+    });
+
+    const labels = {
+      '1': 'Dev', '2': 'Terminal', '3': 'Web', '4': 'AI',
+      '5': 'Misc', '6': 'Workspace 6', '7': 'Workspace 7',
+      '8': 'Workspace 8', '9': 'Gaming',
+    };
+
+    function loadClass(value) {
+      return value >= 85 ? 'critical' : value >= 70 ? 'warning' : '';
+    }
+
+    function networkLabel(network) {
+      switch (network.defaultInterface?.type) {
+        case 'ethernet': return 'LAN';
+        case 'wifi': return 'Wi-Fi';
+        case 'proprietary_virtual': return 'VNET';
+        default: return network.defaultInterface ? 'NET' : 'OFF';
+      }
+    }
+
+    const POMODORO_KEY = 'tokyo-night.pomodoro.v1';
+
+    const durations = {
+      focus: 25 * 60 * 1000,
+      shortBreak: 5 * 60 * 1000,
+      longBreak: 15 * 60 * 1000,
+    };
+
+    function initialPomodoro() {
+      return {
+        phase: 'focus',
+        completed: 0,
+        remaining: durations.focus,
+        deadline: null,
+      };
+    }
+
+    function readPomodoro() {
+      try {
+        return JSON.parse(localStorage.getItem(POMODORO_KEY))
+          ?? initialPomodoro();
+      } catch {
+        return initialPomodoro();
+      }
+    }
+
+    function Pomodoro() {
+      const [timer, setTimer] = useState(readPomodoro);
+      const [now, setNow] = useState(Date.now);
+      const audioRef = React.useRef(null);
+
+      function commit(next) {
+        setTimer(next);
+        try {
+          localStorage.setItem(POMODORO_KEY, JSON.stringify(next));
+        } catch {}
+      }
+
+      function unlockAudio() {
+        try {
+          audioRef.current ??= new window.AudioContext();
+          audioRef.current.resume().catch(() => {});
+        } catch {}
+      }
+
+      function notify() {
+        const ctx = audioRef.current;
+        if (!ctx || ctx.state !== 'running') return;
+
+        [660, 880].forEach((frequency, index) => {
+          const tone = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = ctx.currentTime + index * 0.25;
+
+          tone.type = 'sine';
+          tone.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.08, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+
+          tone.connect(gain);
+          gain.connect(ctx.destination);
+          tone.start(start);
+          tone.stop(start + 0.2);
+        });
+      }
+
+      function finish() {
+        let completed = timer.completed;
+        let phase;
+
+        if (timer.phase === 'focus') {
+          completed += 1;
+          phase = completed >= 4 ? 'longBreak' : 'shortBreak';
+        } else {
+          if (timer.phase === 'longBreak') completed = 0;
+          phase = 'focus';
+        }
+
+        commit({
+          phase,
+          completed,
+          remaining: durations[phase],
+          deadline: null,
+        });
+
+        notify();
+      }
+
+      useEffect(() => {
+        if (timer.deadline === null) return;
+
+        function tick() {
+          const current = Date.now();
+          setNow(current);
+
+          if (current >= timer.deadline) finish();
+        }
+
+        tick();
+        const interval = setInterval(tick, 250);
+        return () => clearInterval(interval);
+      }, [timer]);
+
+      useEffect(() => {
+        function sync(event) {
+          if (event.key === POMODORO_KEY) {
+            setTimer(readPomodoro());
+            setNow(Date.now());
+          }
+        }
+
+        window.addEventListener('storage', sync);
+        return () => window.removeEventListener('storage', sync);
+      }, []);
+
+      function toggle() {
+        unlockAudio();
+
+        const current = Date.now();
+        setNow(current);
+
+        if (timer.deadline !== null) {
+          if (current >= timer.deadline) {
+            finish();
+            return;
+          }
+
+          commit({
+            ...timer,
+            remaining: timer.deadline - current,
+            deadline: null,
+          });
+        } else {
+          commit({
+            ...timer,
+            deadline: current + timer.remaining,
+          });
+        }
+      }
+
+      function reset(event) {
+        event.preventDefault();
+        commit(initialPomodoro());
+      }
+
+      const running = timer.deadline !== null;
+      const remaining = running
+        ? Math.max(0, timer.deadline - now)
+        : timer.remaining;
+
+      const seconds = Math.ceil(remaining / 1000);
+      const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const secondsText = String(seconds % 60).padStart(2, '0');
+
+      const phaseLabels = {
+        focus: 'Focus',
+        shortBreak: 'Short break',
+        longBreak: 'Long break',
+      };
+
+      const status = timer.phase !== 'focus'
+        ? 'break'
+        : running
+          ? 'running'
+          : timer.remaining < durations.focus
+            ? 'paused'
+            : 'ready';
+
+      return (
+        <button
+          className={`module pomodoro ${status}`}
+          onClick={toggle}
+          onContextMenu={reset}
+          title={`${phaseLabels[timer.phase]} | Completed: ${timer.completed}/4
+Left click: start/pause
+Right click: reset cycle`}
+          aria-label={`Pomodoro ${phaseLabels[timer.phase]} ${minutesText}:${secondsText}`}
+        >
+    <span>{running ? 'Ⅱ' : '▶'}</span>
+<span>{minutesText}:{secondsText}</span>
+
+<span className="pomodoro-divider" />
+
+<span className="pomodoro-progress">
+  {[0, 1, 2, 3].map(index => (
+    <span
+      key={index}
+      className={[
+        'pomodoro-dot',
+        index < timer.completed
+          ? 'completed'
+          : index === timer.completed && timer.phase === 'focus'
+            ? 'current'
+            : 'pending'
+      ].join(' ')}
+    />
+  ))}
+</span>
+
+<span className="pomodoro-count">
+  {timer.phase === 'focus'
+    ? timer.completed + 1
+    : timer.completed}/4
+</span>
+        </button>
+      );
+    }
+
+    function App() {
+      const [output, setOutput] = useState(providers.outputMap);
+      useEffect(() => {
+        providers.onOutput(() => setOutput(providers.outputMap));
+        setOutput(providers.outputMap);
+      }, []);
+
+      const wm = output.glazewm;
+      const audio = output.audio?.defaultPlaybackDevice;
+      // Preserve the starter widget's per-monitor workspace behavior.
+      const current = wm?.currentWorkspaces ?? [];
+      const active = new Map(current.map(w => [w.name, w]));
+      const names = wm
+        ? [...new Set([...Object.keys(labels), ...active.keys()])]
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        : [];
+
+      function command(value) {
+        wm?.runCommand(value);
+      }
+
+      return (
+        <div className="app">
+          <div className="left">
+            {wm && (
+              <>
+                <div className="module workspaces" aria-label="Workspaces">
+                  {names.map(name => {
+                    const w = active.get(name);
+                    return (
+                      <button
+                        key={name}
+                        className={[
+                          'workspace', w ? 'active' : '',
+                          w?.isDisplayed ? 'displayed' : '',
+                          w?.hasFocus ? 'focused' : '',
+                        ].filter(Boolean).join(' ')}
+                        title={w?.displayName ?? labels[name] ?? name}
+                        aria-label={`Workspace ${name}: ${w?.displayName ?? labels[name] ?? name}`}
+                        onClick={() => command(`focus --workspace ${name}`)}
+                      >{name}</button>
+                    );
+                  })}
+                </div>
+                <button className="module tiling-direction"
+                  title={`Toggle tiling direction (${wm.tilingDirection})`}
+                  aria-label="Toggle tiling direction"
+                  onClick={() => command('toggle-tiling-direction')}>
+                  {wm.tilingDirection === 'horizontal' ? '↔' : '↕'}
+                </button>
+                {wm.isPaused && (
+                  <button className="module paused-button"
+                    onClick={() => command('wm-toggle-pause')}>PAUSED</button>
+                )}
+                {wm.bindingModes.map(mode => (
+                  <button className="module binding-mode" key={mode.name}
+                    onClick={() => command(`wm-disable-binding-mode --name ${mode.name}`)}>
+                    {mode.displayName ?? mode.name}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+
+          <div className="module clock">{output.date?.formatted ?? '—'}</div>
+
+          <div className="right">
+            <Pomodoro />
+            {output.network && (
+              <div className="module network"
+                title={output.network.defaultGateway?.ssid ?? networkLabel(output.network)}>
+                {networkLabel(output.network)}
+              </div>
+            )}
+            {output.cpu && (
+              <div className={`module cpu ${loadClass(output.cpu.usage)}`} title="CPU usage">
+                CPU {Math.round(output.cpu.usage)}%
+              </div>
+            )}
+            {output.memory && (
+              <div className={`module memory ${loadClass(output.memory.usage)}`} title="Memory usage">
+                RAM {Math.round(output.memory.usage)}%
+              </div>
+            )}
+            {audio && (
+              <div className="module volume" title={audio.name}>
+                VOL {Math.round(audio.volume)}%
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
+

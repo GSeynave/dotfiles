@@ -21,7 +21,9 @@
     { "name": "JetBrainsMono Nerd Font Mono", "version": "unknown (font file is present; Winget does not report this installation)", "install_type": "font", "font_file_pattern": "JetBrainsMonoNerdFontMono-*.ttf", "winget_id": "DEVCOM.JetBrainsMonoNerdFont", "required_by": "Windows Terminal and VS Code font settings", "note": "JetBrainsMonoNerdFontMono-Regular.ttf was found in the Windows Fonts directory; Winget source version 3.3.0 is not confirmed as the installed font version." },
     { "name": "Tokyo Night for VS Code", "version": "1.1.2", "install_type": "vscode_extension", "extension_id": "enkia.tokyo-night", "required_by": "VS Code color theme setting" },
     { "name": "PSReadLine", "version": "2.4.5 (latest discovered)", "install_type": "module", "module_name": "PSReadLine", "required_by": "PowerShell profile" },
-    { "name": "GCC (WinLibs POSIX UCRT x86_64)", "version": "16.2.0-14.0.0-r3 (GCC reports 16.2.0)", "install_type": "winget", "command": "gcc", "winget_id": "BrechtSanders.WinLibs.POSIX.UCRT", "required_by": "PowerShell profile CC setting" }
+    { "name": "GCC (WinLibs POSIX UCRT x86_64)", "version": "16.2.0-14.0.0-r3 (GCC reports 16.2.0)", "install_type": "winget", "command": "gcc", "winget_id": "BrechtSanders.WinLibs.POSIX.UCRT", "required_by": "PowerShell profile CC setting" },
+    { "name": "GlazeWM", "version": "3.10.1 (observed 2026-12-14)", "install_type": "winget", "command": "glazewm", "winget_id": "glzr-io.glazewm", "required_by": "Window manager config and Zebar startup" },
+    { "name": "Zebar", "version": "not confirmed", "install_type": "winget", "command": "zebar", "winget_id": "glzr-io.zebar", "required_by": "Tokyo Night widget bar" }
   ],
   "not_included": [
     "Credentials, tokens, secrets, and personal command history",

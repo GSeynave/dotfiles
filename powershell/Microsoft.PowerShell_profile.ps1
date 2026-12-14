@@ -36,4 +36,11 @@ $env:EDITOR = "nvim"
 $env:VISUAL = "nvim"
 
 # Yazi 
-$env:YAZI_FILE_ONE = "C:\Program Files\Git/usr/bin/file.exe"
+$gitCommand = Get-Command git -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($gitCommand) {
+    $gitRoot = Split-Path (Split-Path $gitCommand.Source -Parent) -Parent
+    $yaziFileOne = Join-Path $gitRoot 'usr\bin\file.exe'
+    if (Test-Path -LiteralPath $yaziFileOne) {
+        $env:YAZI_FILE_ONE = $yaziFileOne
+    }
+}

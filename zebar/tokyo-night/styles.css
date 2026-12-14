@@ -1,0 +1,127 @@
+/* Tokyo Night — compact GlazeWM status bar */
+:root {
+  color-scheme: dark;
+  --surface: #24283b;
+  --text: #c0caf5;
+  --muted: #737aa2;
+  --blue: #7aa2f7;
+  --cyan: #7dcfff;
+  --green: #9ece6a;
+  --purple: #bb9af7;
+  --orange: #e0af68;
+  --red: #f7768e;
+}
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; margin: 0; background: transparent; }
+body {
+  color: var(--text);
+  font-family: "JetBrainsMono Nerd Font Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  overflow: hidden;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: 100%;
+  gap: 8px;
+  padding: 2px 6px;
+}
+.left, .right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.left { justify-self: start; max-width: 100%; }
+.right { justify-self: end; max-width: 100%; }
+.module {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+button:focus-visible { outline: 1px solid var(--blue); outline-offset: -2px; }
+.workspaces { padding: 3px 4px; gap: 3px; min-width: 0; overflow-x: auto; scrollbar-width: none; flex-shrink: 1; }
+.workspace {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.workspace.active { color: var(--text); }
+.workspace.displayed { background: #414868; color: var(--text); }
+.workspace.focused { background: var(--blue); color: #1a1b26; font-weight: 700; }
+.workspace:hover:not(.focused), button.module:hover { background: #414868; color: var(--text); }
+.tiling-direction { color: var(--cyan); font-size: 17px; width: 32px; padding: 0; }
+.paused-button, .binding-mode { color: var(--orange); font-weight: 600; }
+.network, .volume { color: var(--cyan); }
+.cpu { color: var(--green); }
+.memory { color: var(--purple); }
+.warning { color: var(--orange); }
+.critical { color: var(--red); }
+.clock { justify-self: center; }
+@media (max-width: 950px) {
+  .app { grid-template-columns: minmax(0, 1fr) auto auto; gap: 5px; }
+  .module { padding-inline: 7px; }
+  .workspaces { padding-inline: 3px; }
+  .workspace { min-width: 23px; }
+}
+@media (max-width: 700px) {
+  .app { grid-template-columns: minmax(0, 1fr) auto; }
+  .clock { display: none; }
+  .network { display: none; }
+}
+
+/* Pomodoro */
+.pomodoro {
+  min-width: 88px;
+  font-weight: 600;
+}
+
+.pomodoro.ready   { color: var(--muted); }
+.pomodoro.running { color: var(--orange); }
+.pomodoro.paused  { color: var(--blue); }
+.pomodoro.break   { color: var(--green); }
+
+/* Pomodoro cycle progress */
+.pomodoro-divider {
+  width: 1px;
+  height: 14px;
+  background: #414868;
+  margin: 0 2px;
+}
+
+.pomodoro-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pomodoro-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #414868;
+}
+
+.pomodoro-dot.completed {
+  background: var(--green);
+}
+
+.pomodoro-dot.current {
+  background: var(--orange);
+}
+
+.pomodoro-count {
+  color: var(--text);
+  font-size: 10px;
+  margin-left: 2px;
+}
